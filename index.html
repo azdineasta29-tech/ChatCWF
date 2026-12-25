@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>ChatCWF</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f1f5f4;color:#10201e;height:100dvh;display:flex;flex-direction:column}
+header{background:#0f766e;color:#fff;padding:14px;display:flex;gap:10px;align-items:center}
+header h1{font-size:18px;flex:1}
+header button{background:none;border:0;color:#fff;font:inherit}
+.screen{flex:1;min-height:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+form#auth{padding:24px;gap:12px;justify-content:center}
+input{font:inherit;font-size:16px;padding:12px;border:1px solid #cbd5d3;border-radius:12px;width:100%}
+.btn{font:inherit;padding:12px 18px;border:0;border-radius:12px;background:#0f766e;color:#fff}
+.alt{background:#dcebe8;color:#0f766e}
+#err,#note{color:#b91c1c;text-align:center;font-size:14px}
+#users,#msgs{flex:1;overflow-y:auto;padding:10px}
+.user{display:block;width:100%;text-align:right;font:inherit;background:#fff;border:0;border-radius:12px;padding:16px;margin-bottom:8px}
+#msgs{display:flex;flex-direction:column;gap:6px}
+.m{max-width:80%;padding:9px 13px;border-radius:16px;background:#fff;align-self:flex-end;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.me{background:#0f766e;color:#fff;align-self:flex-start}
+#send{display:flex;gap:8px;padding:10px;background:#fff}
+</style>
+</head>
+<body>
+<header><button id="back" hidden>→ رجوع</button><h1 id="title">ChatCWF</h1><button id="out" hidden>خروج</button></header>
+
+<form id="auth" class="screen on">
+  <p id="note"></p>
+  <input id="name" placeholder="الاسم (للحساب الجديد فقط)" maxlength="30">
+  <input id="email" type="email" placeholder="الإيميل" required dir="ltr">
+  <input id="pass" type="password" placeholder="كلمة السر (6 حروف على الأقل)" required minlength="6">
+  <button class="btn" value="in">دخول</button>
+  <button class="btn alt" value="up">حساب جديد</button>
+  <p id="err"></p>
+</form>
+<div id="list" class="screen"><div id="users"></div></div>
+<div id="chat" class="screen"><div id="msgs"></div>
+  <form id="send"><input id="text" placeholder="اكتب رسالة..." maxlength="1000" autocomplete="off"><button class="btn">إرسال</button></form>
+</div>
+
+<script type="module">
+// إعدادات Firebase
+const firebaseConfig = { apiKey: "AIzaSyBrYUtgiWDcceGQMtbUIZr49u7m13aWkTM", authDomain: "azdine-9f81b.firebaseapp.com", projectId: "azdine-9f81b", appId: "1:79738932810:web:5c921f4f2be1a0b871a0b3" };
+
+const $ = id => document.getElementById(id);
+const demo = !firebaseConfig.apiKey;
+let api, me, peer, stop, stopUsers;
+
+function show(screen) {
+  for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === screen);
+  $('back').hidden = screen !== 'chat';
+  $('out').hidden = screen !== 'list';
+  $('title').textContent = screen === 'chat' ? peer.name : 'ChatCWF';
+}
+function drawUsers(list) {
+  $('users').replaceChildren(...list.map(u => {
+    const b = document.createElement('button');
+    b.className = 'user'; b.textContent = u.name; b.onclick = () => open(u);
+    return b;
+  }));
+  if (!list.length) $('users').textContent = 'ما كاين حتى واحد. ابعث الرابط لصحابك.';
+}
+function drawMessages(list) {
+  $('msgs').replaceChildren(...list.map(m => {
+    const d = document.createElement('div');
+    d.className = 'm' + (m.from === me ? ' me' : ''); d.textContent = m.text;
+    return d;
+  }));
+  $('msgs').scrollTop = $('msgs').scrollHeight;
+}
+function open(u) {
+  peer = u; show('chat'); drawMessages([]);
+  stop = api.listen(u.id, drawMessages);
+}
+$('back').onclick = () => { stop?.(); show('list'); };
+$('out').onclick = () => api.logout();
+$('send').onsubmit = async e => {
+  e.preventDefault();
+  const text = $('text').value.trim();
+  if (!text) return;
+  $('text').value = '';
+  try { await api.send(peer.id, text); }
+  catch { $('text').value = text; alert('ما تبعثتش الرسالة'); }
+};
+$('auth').onsubmit = async e => {
+  e.preventDefault();
+  $('err').textContent = '';
+  try { await api.login(e.submitter?.value === 'up', $('email').value, $('pass').value, $('name').value.trim()); }
+  catch (x) { $('err').textContent = 'ما نجحتش العملية: ' + (x.code || x.message); }
+};
+
+if (demo) {
+  $('note').textContent = 'وضع التجربة: ادخل بأي إيميل. الرسائل ما تتحفظش.';
+  const store = {}; let update;
+  me = 'me';
+  api = {
+    async login() { drawUsers([{ id: 'a', name: 'أمين (تجريبي)' }, { id: 's', name: 'سارة (تجريبية)' }]); show('list'); },
+    logout() { show('auth'); },
+    listen(id, cb) { update = () => cb(store[id] ||= []); update(); return () => update = null; },
+    async send(id, text) {
+      (store[id] ||= []).push({ from: me, text }); update?.();
+      setTimeout(() => { store[id].push({ from: id, text: 'وصلتني رسالتك 👍' }); if (peer.id === id) update?.(); }, 700);
+    }
+  };
+} else {
+  const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const [A, B, F] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(base + 'firebase-' + n + '.js')));
+  const app = A.initializeApp(firebaseConfig);
+  const auth = B.getAuth(app), db = F.getFirestore(app);
+  let pendingName = '';
+  const msgs = id => F.collection(db, 'chats', [me, id].sort().join('_'), 'messages');
+  api = {
+    async login(isNew, email, pass, name) {
+      if (!isNew) return B.signInWithEmailAndPassword(auth, email, pass);
+      if (!name) throw new Error('اكتب اسمك');
+      pendingName = name;
+      const { user } = await B.createUserWithEmailAndPassword(auth, email, pass);
+      await F.setDoc(F.doc(db, 'users', user.uid), { name });
+    },
+    logout: () => B.signOut(auth),
+    listen: (id, cb) => F.onSnapshot(F.query(msgs(id), F.orderBy('at', 'desc'), F.limit(100)),
+      s => cb(s.docs.map(d => d.data()).reverse())),
+    send: (id, text) => F.addDoc(msgs(id), { from: me, text, at: F.serverTimestamp() })
+  };
+  B.onAuthStateChanged(auth, user => {
+    stop?.(); stopUsers?.();
+    me = user?.uid;
+    if (!user) return show('auth');
+    stopUsers = F.onSnapshot(F.collection(db, 'users'),
+      s => drawUsers(s.docs.filter(d => d.id !== me).map(d => ({ id: d.id, name: d.data().name }))));
+    show('list');
+  });
+}
+</script>
+</body>
+</html>
