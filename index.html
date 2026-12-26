@@ -78,6 +78,11 @@ nav button.on{color:var(--brand);box-shadow:inset 0 3px var(--brand)}
 #viewer{position:fixed;inset:0;background:#000e;display:flex;align-items:center;justify-content:center;z-index:5}
 #viewer img{max-width:100%;max-height:100%}
 #blocked{display:flex;flex-direction:column;gap:8px}
+.m{touch-action:pan-y}
+.quote{border-inline-start:4px solid var(--brand);background:#0000000d;border-radius:6px;padding:4px 8px;margin-bottom:4px;font-size:13px;color:var(--soft);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#replyBar{display:flex;gap:8px;align-items:center;background:#fff;margin:0 8px;border-radius:12px;padding:4px 8px}
+#replyBar .quote{flex:1;min-width:0;margin:0}
+#replyBar button{background:none;border:0;font-size:18px;padding:6px}
 </style>
 </head>
 <body>
@@ -145,6 +150,7 @@ nav button.on{color:var(--brand);box-shadow:inset 0 3px var(--brand)}
 </form>
 
 <div id="chat" class="screen"><div id="msgs"></div>
+  <div id="replyBar" hidden><div class="quote"></div><button type="button" aria-label="إلغاء الرد">✕</button></div>
   <form id="send"><label id="attach" aria-label="إرسال صورة">📷<input id="pic" type="file" accept="image/*" hidden></label><input id="text" placeholder="اكتب رسالة..." maxlength="1000" autocomplete="off"><button class="btn" aria-label="إرسال"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" style="transform:scaleX(-1)" aria-hidden="true"><path d="M2.5 12 21.5 3.5 17 12l4.5 8.5z" opacity="0"/><path d="M21.5 12 3 3.5 5.5 11 14 12l-8.500 1L3 20.500z"/></svg></button></form>
 </div>
 
@@ -164,7 +170,7 @@ auth.languageCode = 'ar';
 const $ = id => document.getElementById(id);
 let me, mine = {}, peer, stop, stopLinks, step = 0, photo = '', creating = false, links = [];
 const profiles = new Map();
-let docs = [], stopSeen, seen, beat;
+let docs = [], stopSeen, seen, beat, reply, typedAt = 0, typingTimer;
 const isImage = v => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v || '');
 const NAME = /^[a-z0-9_.]{3,20}$/;
 const clean = v => v.trim().replace(/^@/, '').toLowerCase();
@@ -393,6 +399,13 @@ function renderMsgs(scroll) {
   $('msgs').replaceChildren(...docs.map(d => {
     const m = d.data({ serverTimestamps: 'estimate' }), mineMsg = m.from === me;
     const bubble = el('div', 'm' + (mineMsg ? ' me' : ''));
+    if (m.reply) bubble.append(el('div', 'quote', (m.reply.from === me ? 'أنت: ' : peer.name + ': ') + m.reply.text));
+    let start;
+    bubble.ontouchstart = e => { start = e.touches[0]; };
+    bubble.ontouchend = e => {
+      const end = e.changedTouches[0], dx = end.clientX - start.clientX, dy = end.clientY - start.clientY;
+      if (Math.abs(dx) > 60 && Math.abs(dy) < 40) setReply({ from: m.from, text: (m.text || '📷 صورة').slice(0, 80) });
+    };
     if (isImage(m.img)) {
       const img = el('img'); img.src = m.img; img.alt = 'صورة';
       img.onload = () => { if (scroll) $('msgs').scrollTop = $('msgs').scrollHeight; };
@@ -419,11 +432,28 @@ async function removeMsg(d) {
     await batch.commit();
   } catch (x) { alert(say(x)); }
 }
+function setReply(r) {
+  reply = r;
+  $('replyBar').hidden = !r;
+  $('replyBar').firstElementChild.textContent = r ? (r.from === me ? 'أنت: ' : peer.name + ': ') + r.text : '';
+  if (r) $('text').focus();
+}
+$('replyBar').lastElementChild.onclick = () => setReply();
+$('text').oninput = () => {
+  if (!$('text').value || Date.now() - typedAt < 3000) return;
+  typedAt = Date.now();
+  setDoc(doc(db, 'presence', me), { online: true, at: serverTimestamp(), typingTo: peer.id, typingAt: serverTimestamp() }).catch(() => {});
+};
 function drawStatus() {
-  const at = millis(seen?.at);
+  const at = millis(seen?.at), left = 5000 - (Date.now() - millis(seen?.typingAt));
+  clearTimeout(typingTimer);
+  if (seen?.typingTo === me && left > 0) {
+    typingTimer = setTimeout(drawStatus, Math.min(left, 5000));
+    return $('status').textContent = 'يكتب الآن...';
+  }
   $('status').textContent = !at ? '' : seen.online && Date.now() - at < 100000 ? 'متصل الآن' : 'آخر ظهور ' + when(at);
 }
-function closeChat() { stop?.(); stopSeen?.(); stop = stopSeen = undefined; seen = undefined; docs = []; $('viewer').hidden = true; }
+function closeChat() { setReply(); clearTimeout(typingTimer); typedAt = 0; stop?.(); stopSeen?.(); stop = stopSeen = undefined; seen = undefined; docs = []; $('viewer').hidden = true; }
 function openChat(u) {
   closeChat(); peer = u; $('msgs').replaceChildren(); paint($('peerAv'), u.name, u.photo); show('chat');
   history.pushState({}, '');
@@ -443,6 +473,8 @@ $('more').onclick = () => {
     updateDoc(linkRef(peer.id), { status: 'blocked', by: me }).catch(x => alert(say(x)));
 };
 function deliver(content, preview) {
+  if (reply) content.reply = reply;
+  setReply(); typedAt = 0; presence(true);
   const batch = writeBatch(db);
   batch.set(doc(msgs(peer.id)), { from: me, at: serverTimestamp(), ...content });
   batch.update(linkRef(peer.id), { last: { text: preview, from: me, at: serverTimestamp() }, ['unread_' + peer.id]: increment(1) });
