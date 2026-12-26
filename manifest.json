@@ -1,0 +1,2 @@
+{"name":"ChatCWF","short_name":"ChatCWF","start_url":"./","scope":"./","display":"standalone","dir":"rtl","lang":"ar","background_color":"#ffffff","theme_color":"#2a86d1",
+"icons":[{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
