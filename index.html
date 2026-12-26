@@ -8,134 +8,369 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,sans-serif;background:#f1f5f4;color:#10201e;height:100dvh;display:flex;flex-direction:column}
-header{background:#0f766e;color:#fff;padding:14px;display:flex;gap:10px;align-items:center}
-header h1{font-size:18px;flex:1}
-header button{background:none;border:0;color:#fff;font:inherit}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+header{background:#0f766e;color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center}
+header h1{font-size:19px;flex:1}
+header button{background:none;border:0;color:#fff}
 .screen{flex:1;min-height:0;display:none;flex-direction:column}
 .screen.on{display:flex}
-form#auth{padding:24px;gap:12px;justify-content:center}
-input{font:inherit;font-size:16px;padding:12px;border:1px solid #cbd5d3;border-radius:12px;width:100%}
-.btn{font:inherit;padding:12px 18px;border:0;border-radius:12px;background:#0f766e;color:#fff}
+.form{padding:24px;gap:12px;overflow-y:auto}
+.form h2{text-align:center;margin:12px 0}
+.hint{text-align:center;color:#57716d;font-size:14px}
+input{font:inherit;font-size:16px;padding:13px;border:1px solid #cbd5d3;border-radius:12px;width:100%;background:#fff}
+.btn{padding:13px 18px;border:0;border-radius:12px;background:#0f766e;color:#fff}
+.btn:disabled{opacity:.5}
 .alt{background:#dcebe8;color:#0f766e}
-#err,#note{color:#b91c1c;text-align:center;font-size:14px}
+.link{background:none;border:0;color:#0f766e;padding:6px}
+.err{color:#b91c1c;text-align:center;font-size:14px;min-height:1.2em}
+.step{display:none;flex-direction:column;gap:12px}
+.step.on{display:flex}
+.av{width:48px;height:48px;border-radius:50%;background:#dcebe8 center/cover;display:flex;align-items:center;justify-content:center;color:#0f766e;font-weight:bold;flex:none}
+.av.big{width:120px;height:120px;font-size:44px;margin:0 auto}
 #users,#msgs{flex:1;overflow-y:auto;padding:10px}
-.user{display:block;width:100%;text-align:right;font:inherit;background:#fff;border:0;border-radius:12px;padding:16px;margin-bottom:8px}
+.user{display:flex;gap:12px;align-items:center;width:100%;text-align:right;background:#fff;border:0;border-radius:14px;padding:10px;margin-bottom:8px}
 #msgs{display:flex;flex-direction:column;gap:6px}
 .m{max-width:80%;padding:9px 13px;border-radius:16px;background:#fff;align-self:flex-end;white-space:pre-wrap;overflow-wrap:anywhere}
 .m.me{background:#0f766e;color:#fff;align-self:flex-start}
 #send{display:flex;gap:8px;padding:10px;background:#fff}
+nav{display:flex;background:#fff;border-top:1px solid #dcebe8}
+nav button{flex:1;padding:14px;border:0;background:none;color:#57716d}
+nav button.on{color:#0f766e;font-weight:bold}
+#find{display:flex;gap:8px;padding:10px 10px 0}
+#findMsg{padding:6px 12px;font-size:14px;color:#57716d}
+.row{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px;margin-bottom:8px}
+.row .who{flex:1;min-width:0;text-align:right;background:none;border:0;color:inherit}
+.row small{display:block;color:#57716d}
+.row .btn{padding:8px 12px}
 </style>
 </head>
 <body>
-<header><button id="back" hidden>→ رجوع</button><h1 id="title">ChatCWF</h1><button id="out" hidden>خروج</button></header>
+<header id="top" hidden><button id="back">→</button><div id="peerAv" class="av"></div><h1 id="title">ChatCWF</h1></header>
 
-<form id="auth" class="screen on">
-  <p id="note"></p>
-  <input id="name" placeholder="الاسم (للحساب الجديد فقط)" maxlength="30">
-  <input id="email" type="email" placeholder="الإيميل" required dir="ltr">
-  <input id="pass" type="password" placeholder="كلمة السر (6 حروف على الأقل)" required minlength="6">
-  <button class="btn" value="in">دخول</button>
-  <button class="btn alt" value="up">حساب جديد</button>
-  <p id="err"></p>
+<form id="login" class="screen on form">
+  <h2>ChatCWF</h2>
+  <input id="lEmail" type="email" placeholder="الإيميل" autocomplete="username" required dir="ltr">
+  <input id="lPass" type="password" placeholder="كلمة السر" autocomplete="current-password" required>
+  <button class="btn">تسجيل الدخول</button>
+  <button type="button" class="link" id="forgot">نسيت كلمة السر؟</button>
+  <p class="err" id="lErr"></p>
+  <button type="button" class="btn alt" id="toSignup">إنشاء حساب جديد</button>
 </form>
-<div id="list" class="screen"><div id="users"></div></div>
+
+<form id="signup" class="screen form" novalidate>
+  <p class="hint" id="count"></p>
+  <div class="step"><h2>واش اسمك؟</h2>
+    <input id="first" placeholder="الاسم" maxlength="30" autocomplete="given-name">
+    <input id="last" placeholder="اللقب (اسم العائلة)" maxlength="30" autocomplete="family-name"></div>
+  <div class="step"><h2>اسم المستخدم</h2><p class="hint">صحابك يلقاوك بيه. حروف لاتينية وأرقام و _ و .</p>
+    <input id="uname" placeholder="azdine_31" maxlength="20" autocapitalize="none" dir="ltr"></div>
+  <div class="step"><h2>الإيميل تاعك</h2>
+    <input id="email" type="email" placeholder="الإيميل" autocomplete="username" dir="ltr"></div>
+  <div class="step"><h2>رقم الهاتف</h2><p class="hint">اختياري، وما يشوفوش المستخدمين الآخرين</p>
+    <input id="phone" type="tel" placeholder="0X XX XX XX XX" maxlength="20" autocomplete="tel" dir="ltr"></div>
+  <div class="step"><h2>كلمة السر</h2>
+    <input id="pass" type="password" placeholder="6 حروف على الأقل" autocomplete="new-password">
+    <input id="pass2" type="password" placeholder="أعد كتابة كلمة السر" autocomplete="new-password"></div>
+  <div class="step"><h2>صورتك</h2><p class="hint">اختيارية، تقدر تزيدها من بعد</p>
+    <div class="av big" id="preview">+</div>
+    <label class="btn alt" style="text-align:center">اختر صورة<input id="photo" type="file" accept="image/*" hidden></label></div>
+  <p class="err" id="sErr"></p>
+  <button class="btn" id="next">التالي</button>
+  <button type="button" class="link" id="prev">رجوع</button>
+</form>
+
+<div id="list" class="screen">
+  <form id="find"><input id="q" placeholder="اسم المستخدم" autocapitalize="none" autocomplete="off" dir="ltr"><button class="btn">إضافة</button></form>
+  <p id="findMsg"></p>
+  <div id="users"></div>
+</div>
+
+<form id="pick" class="screen form">
+  <h2>اختار اسم المستخدم</h2><p class="hint">صحابك يلقاوك بيه</p>
+  <input id="pName" placeholder="الاسم الكامل" maxlength="60" required>
+  <input id="pUser" placeholder="azdine_31" maxlength="20" autocapitalize="none" required dir="ltr">
+  <button class="btn">حفظ</button>
+  <p class="err" id="pErr"></p>
+</form>
+
+<form id="settings" class="screen form">
+  <div class="av big" id="myAv"></div>
+  <label class="btn alt" style="text-align:center">بدل الصورة<input id="newPhoto" type="file" accept="image/*" hidden></label>
+  <input id="myName" placeholder="الاسم الكامل" maxlength="60" required>
+  <p class="hint" id="myUser" dir="ltr"></p>
+  <p class="hint" id="myEmail" dir="ltr"></p>
+  <button class="btn">حفظ</button>
+  <p class="hint" id="saved"></p>
+  <button type="button" class="btn alt" id="out">تسجيل الخروج</button>
+</form>
+
 <div id="chat" class="screen"><div id="msgs"></div>
   <form id="send"><input id="text" placeholder="اكتب رسالة..." maxlength="1000" autocomplete="off"><button class="btn">إرسال</button></form>
 </div>
 
+<nav id="nav" hidden><button data-go="list">💬 الدردشات</button><button data-go="settings">⚙️ الإعدادات</button></nav>
+
 <script type="module">
-// إعدادات Firebase
-const firebaseConfig = { apiKey: "AIzaSyBrYUtgiWDcceGQMtbUIZr49u7m13aWkTM", authDomain: "azdine-9f81b.firebaseapp.com", projectId: "azdine-9f81b", appId: "1:79738932810:web:5c921f4f2be1a0b871a0b3" };
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot, query, where, orderBy, limit, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const app = initializeApp({ apiKey: "AIzaSyBrYUtgiWDcceGQMtbUIZr49u7m13aWkTM", authDomain: "azdine-9f81b.firebaseapp.com", projectId: "azdine-9f81b", appId: "1:79738932810:web:5c921f4f2be1a0b871a0b3" });
+const auth = getAuth(app), db = getFirestore(app);
+auth.languageCode = 'ar';
 
 const $ = id => document.getElementById(id);
-const demo = !firebaseConfig.apiKey;
-let api, me, peer, stop, stopUsers;
+let me, mine = {}, peer, stop, stopLinks, step = 0, photo = '', creating = false, links = [];
+const profiles = new Map();
+const NAME = /^[a-z0-9_.]{3,20}$/;
+const clean = v => v.trim().replace(/^@/, '').toLowerCase();
+const steps = [...document.querySelectorAll('.step')];
 
+const errors = {
+  'auth/email-already-in-use': 'هذا الإيميل عندو حساب من قبل',
+  'auth/invalid-credential': 'الإيميل ولا كلمة السر غالطين',
+  'auth/invalid-email': 'الإيميل مكتوب غلط',
+  'auth/weak-password': 'كلمة السر ضعيفة',
+  'auth/too-many-requests': 'حاولت بزاف، استنى شوية',
+  'auth/network-request-failed': 'كاين مشكل في الإنترنت'
+};
+const say = x => errors[x.code] || 'صرا خطأ: ' + (x.code || x.message);
+
+function paint(el, name, img) {
+  el.style.backgroundImage = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img || '') ? `url("${img}")` : '';
+  el.textContent = el.style.backgroundImage ? '' : (name?.[0] || '+');
+}
 function show(screen) {
   for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === screen);
-  $('back').hidden = screen !== 'chat';
-  $('out').hidden = screen !== 'list';
-  $('title').textContent = screen === 'chat' ? peer.name : 'ChatCWF';
+  const inside = ['list', 'settings', 'chat'].includes(screen);
+  $('top').hidden = !inside;
+  $('nav').hidden = !inside || screen === 'chat';
+  $('back').hidden = $('peerAv').hidden = screen !== 'chat';
+  $('title').textContent = screen === 'chat' ? peer.name : screen === 'settings' ? 'الإعدادات' : 'ChatCWF';
+  for (const b of $('nav').children) b.classList.toggle('on', b.dataset.go === screen);
 }
-function drawUsers(list) {
-  $('users').replaceChildren(...list.map(u => {
-    const b = document.createElement('button');
-    b.className = 'user'; b.textContent = u.name; b.onclick = () => open(u);
-    return b;
+
+// تصغير الصورة قبل حفظها
+function shrink(file) {
+  return new Promise((ok, fail) => {
+    const img = new Image();
+    img.onload = () => {
+      const size = Math.min(img.width, img.height), c = document.createElement('canvas');
+      c.width = c.height = 160;
+      c.getContext('2d').drawImage(img, (img.width - size) / 2, (img.height - size) / 2, size, size, 0, 0, 160, 160);
+      URL.revokeObjectURL(img.src);
+      ok(c.toDataURL('image/jpeg', 0.7));
+    };
+    img.onerror = () => fail(new Error('ما قدرتش نقرا الصورة'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+// الدخول
+$('login').onsubmit = async e => {
+  e.preventDefault(); $('lErr').textContent = '';
+  try { await signInWithEmailAndPassword(auth, $('lEmail').value.trim(), $('lPass').value); }
+  catch (x) { $('lErr').textContent = say(x); }
+};
+$('forgot').onclick = async () => {
+  const email = $('lEmail').value.trim();
+  if (!email) return $('lErr').textContent = 'اكتب الإيميل تاعك الأول';
+  try { await sendPasswordResetEmail(auth, email); $('lErr').textContent = 'إذا الإيميل مسجل، توصلك رسالة (شوف حتى Spam)'; }
+  catch (x) { $('lErr').textContent = say(x); }
+};
+
+// إنشاء حساب على مراحل
+function goStep(n) {
+  step = n;
+  steps.forEach((s, i) => s.classList.toggle('on', i === n));
+  $('count').textContent = `المرحلة ${n + 1} من ${steps.length}`;
+  $('next').textContent = n === steps.length - 1 ? 'إنشاء الحساب' : 'التالي';
+  $('sErr').textContent = '';
+}
+async function check() {
+  const id = steps[step].querySelector('input').id;
+  if (id === 'first' && !($('first').value.trim() && $('last').value.trim())) return 'اكتب الاسم واللقب';
+  if (id === 'uname') {
+    $('uname').value = clean($('uname').value);
+    if (!NAME.test($('uname').value)) return 'من 3 حتى 20: حروف لاتينية، أرقام، _ أو .';
+    try { if ((await getDoc(doc(db, 'usernames', $('uname').value))).exists()) return 'هذا الاسم مأخوذ، جرب واحد آخر'; }
+    catch (x) { return say(x); }
+  }
+  if (id === 'email' && !(($('email').value = $('email').value.trim()) && $('email').checkValidity())) return 'اكتب إيميل صحيح';
+  if (id === 'phone' && $('phone').value.trim() && !/^\+?[\d\s]{8,}$/.test($('phone').value.trim())) return 'رقم الهاتف غلط';
+  if (id === 'pass' && $('pass').value.length < 6) return 'كلمة السر لازم 6 حروف على الأقل';
+  if (id === 'pass' && $('pass').value !== $('pass2').value) return 'كلمتا السر ماشي كيف كيف';
+}
+$('toSignup').onclick = () => { show('signup'); goStep(0); };
+$('prev').onclick = () => step ? goStep(step - 1) : show('login');
+$('photo').onchange = async e => {
+  try { photo = await shrink(e.target.files[0]); paint($('preview'), '', photo); }
+  catch (x) { $('sErr').textContent = x.message; }
+};
+$('signup').onsubmit = async e => {
+  e.preventDefault();
+  if ($('next').disabled) return;
+  $('next').disabled = true;
+  const problem = await check();
+  if (problem) $('sErr').textContent = problem;
+  else if (step < steps.length - 1) goStep(step + 1);
+  else await register();
+  $('next').disabled = false;
+};
+async function register() {
+  creating = true;
+  try {
+    const name = $('first').value.trim() + ' ' + $('last').value.trim();
+    const phone = $('phone').value.trim(), username = $('uname').value;
+    const { user } = await createUserWithEmailAndPassword(auth, $('email').value, $('pass').value);
+    me = user.uid;
+    try { await claim(username, { name, photo }); }
+    catch { alert('الحساب تصنع، بصح اسم المستخدم ما تحفظش. اختارو من جديد'); }
+    if (phone) await setDoc(doc(db, 'users', me, 'private', 'info'), { phone })
+      .catch(() => alert('رقم الهاتف ما تحفظش'));
+    $('signup').reset(); photo = ''; paint($('preview'));
+    creating = false;
+    await enter();
+  } catch (x) {
+    creating = false;
+    if (x.code?.includes('email')) goStep(steps.indexOf($('email').parentElement));
+    $('sErr').textContent = say(x);
+  }
+}
+// حجز اسم المستخدم ثم حفظ الملف الشخصي
+async function claim(username, profile) {
+  const ref = doc(db, 'usernames', username), taken = await getDoc(ref);
+  if (taken.exists() && taken.data().uid !== me) throw new Error('هذا الاسم مأخوذ');
+  if (!taken.exists()) await setDoc(ref, { uid: me });
+  await setDoc(doc(db, 'users', me), { ...profile, username }, { merge: true });
+}
+$('pick').onsubmit = async e => {
+  e.preventDefault(); $('pErr').textContent = '';
+  const username = clean($('pUser').value), name = $('pName').value.trim();
+  if (!name || !NAME.test(username)) return $('pErr').textContent = 'اسم المستخدم من 3 حتى 20: حروف لاتينية، أرقام، _ أو .';
+  try { await claim(username, { name }); await enter(); }
+  catch (x) { $('pErr').textContent = say(x); }
+};
+
+// طلبات المراسلة والأصدقاء
+const pair = id => [me, id].sort();
+const other = l => l.users.find(u => u !== me);
+async function profile(id) {
+  if (!profiles.has(id)) {
+    const d = await getDoc(doc(db, 'users', id));
+    profiles.set(id, { ...d.data(), id });
+  }
+  return profiles.get(id);
+}
+function button(label, cls, run) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = cls; b.textContent = label;
+  b.onclick = () => Promise.resolve(run()).catch(x => alert(say(x)));
+  return b;
+}
+async function drawLinks() {
+  const current = links, user = me;
+  const rows = await Promise.all(current.map(async l => ({ l, u: await profile(other(l)) })));
+  if (current !== links || user !== me) return;
+  const incoming = r => r.l.status === 'pending' && r.l.from !== me;
+  rows.sort((a, b) => incoming(b) - incoming(a));
+  $('users').replaceChildren(...rows.map(({ l, u }) => {
+    const row = document.createElement('div'), a = document.createElement('div'), note = document.createElement('small');
+    const friends = l.status === 'accepted', ref = doc(db, 'links', pair(u.id).join('_'));
+    const who = button(u.name, 'who', () => friends && openChat(u));
+    row.className = 'row'; a.className = 'av'; paint(a, u.name, u.photo);
+    note.textContent = friends ? '@' + u.username : incoming({ l }) ? 'طلب مراسلة' : 'في انتظار القبول';
+    who.append(note); row.append(a, who);
+    if (incoming({ l })) row.append(button('قبول', 'btn', () => updateDoc(ref, { status: 'accepted' })));
+    if (!friends) row.append(button(incoming({ l }) ? 'رفض' : 'إلغاء', 'btn alt', () => deleteDoc(ref)));
+    return row;
   }));
-  if (!list.length) $('users').textContent = 'ما كاين حتى واحد. ابعث الرابط لصحابك.';
+  if (!rows.length) $('users').textContent = 'ما عندك حتى دردشة. اكتب اسم المستخدم تاع صاحبك وابعثلو طلب.';
+  const waiting = rows.filter(incoming).length;
+  $('nav').firstElementChild.textContent = '💬 الدردشات' + (waiting ? ` (${waiting})` : '');
 }
-function drawMessages(list) {
-  $('msgs').replaceChildren(...list.map(m => {
-    const d = document.createElement('div');
-    d.className = 'm' + (m.from === me ? ' me' : ''); d.textContent = m.text;
-    return d;
-  }));
-  $('msgs').scrollTop = $('msgs').scrollHeight;
+$('find').onsubmit = async e => {
+  e.preventDefault();
+  const username = clean($('q').value), out = t => $('findMsg').textContent = t;
+  if (!NAME.test(username)) return out('اكتب اسم مستخدم صحيح');
+  try {
+    const found = await getDoc(doc(db, 'usernames', username));
+    if (!found.exists()) return out('ما كاين حتى واحد بهذا الاسم');
+    const id = found.data().uid;
+    if (id === me) return out('هذا أنت 🙂');
+    if (links.some(l => other(l) === id)) return out('كاين من قبل في القائمة');
+    await setDoc(doc(db, 'links', pair(id).join('_')), { users: pair(id), from: me, status: 'pending' });
+    $('q').value = ''; out('تبعث الطلب ✅');
+  } catch (x) { out(say(x)); }
+};
+const msgs = id => collection(db, 'chats', [me, id].sort().join('_'), 'messages');
+function openChat(u) {
+  peer = u; $('msgs').replaceChildren(); paint($('peerAv'), u.name, u.photo); show('chat');
+  history.pushState({}, '');
+  stop = onSnapshot(query(msgs(u.id), orderBy('at', 'desc'), limit(100)), s => {
+    $('msgs').replaceChildren(...s.docs.map(d => d.data()).reverse().map(m => {
+      const d = document.createElement('div');
+      d.className = 'm' + (m.from === me ? ' me' : ''); d.textContent = m.text;
+      return d;
+    }));
+    $('msgs').scrollTop = $('msgs').scrollHeight;
+  });
 }
-function open(u) {
-  peer = u; show('chat'); drawMessages([]);
-  stop = api.listen(u.id, drawMessages);
-}
-$('back').onclick = () => { stop?.(); show('list'); };
-$('out').onclick = () => api.logout();
+$('back').onclick = () => history.back();
+onpopstate = () => { if ($('chat').classList.contains('on')) { stop?.(); show('list'); } };
 $('send').onsubmit = async e => {
   e.preventDefault();
   const text = $('text').value.trim();
   if (!text) return;
   $('text').value = '';
-  try { await api.send(peer.id, text); }
+  try { await addDoc(msgs(peer.id), { from: me, text, at: serverTimestamp() }); }
   catch { $('text').value = text; alert('ما تبعثتش الرسالة'); }
 };
-$('auth').onsubmit = async e => {
-  e.preventDefault();
-  $('err').textContent = '';
-  try { await api.login(e.submitter?.value === 'up', $('email').value, $('pass').value, $('name').value.trim()); }
-  catch (x) { $('err').textContent = 'ما نجحتش العملية: ' + (x.code || x.message); }
-};
 
-if (demo) {
-  $('note').textContent = 'وضع التجربة: ادخل بأي إيميل. الرسائل ما تتحفظش.';
-  const store = {}; let update;
-  me = 'me';
-  api = {
-    async login() { drawUsers([{ id: 'a', name: 'أمين (تجريبي)' }, { id: 's', name: 'سارة (تجريبية)' }]); show('list'); },
-    logout() { show('auth'); },
-    listen(id, cb) { update = () => cb(store[id] ||= []); update(); return () => update = null; },
-    async send(id, text) {
-      (store[id] ||= []).push({ from: me, text }); update?.();
-      setTimeout(() => { store[id].push({ from: id, text: 'وصلتني رسالتك 👍' }); if (peer.id === id) update?.(); }, 700);
-    }
-  };
-} else {
-  const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
-  const [A, B, F] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(base + 'firebase-' + n + '.js')));
-  const app = A.initializeApp(firebaseConfig);
-  const auth = B.getAuth(app), db = F.getFirestore(app);
-  let pendingName = '';
-  const msgs = id => F.collection(db, 'chats', [me, id].sort().join('_'), 'messages');
-  api = {
-    async login(isNew, email, pass, name) {
-      if (!isNew) return B.signInWithEmailAndPassword(auth, email, pass);
-      if (!name) throw new Error('اكتب اسمك');
-      pendingName = name;
-      const { user } = await B.createUserWithEmailAndPassword(auth, email, pass);
-      await F.setDoc(F.doc(db, 'users', user.uid), { name });
-    },
-    logout: () => B.signOut(auth),
-    listen: (id, cb) => F.onSnapshot(F.query(msgs(id), F.orderBy('at', 'desc'), F.limit(100)),
-      s => cb(s.docs.map(d => d.data()).reverse())),
-    send: (id, text) => F.addDoc(msgs(id), { from: me, text, at: F.serverTimestamp() })
-  };
-  B.onAuthStateChanged(auth, user => {
-    stop?.(); stopUsers?.();
-    me = user?.uid;
-    if (!user) return show('auth');
-    stopUsers = F.onSnapshot(F.collection(db, 'users'),
-      s => drawUsers(s.docs.filter(d => d.id !== me).map(d => ({ id: d.id, name: d.data().name }))));
-    show('list');
-  });
+// الإعدادات
+function fillSettings() {
+  $('myName').value = mine.name || '';
+  $('myEmail').textContent = auth.currentUser.email;
+  $('myUser').textContent = '@' + mine.username;
+  paint($('myAv'), mine.name, mine.photo);
+  $('saved').textContent = '';
 }
+for (const b of $('nav').children) b.onclick = () => { if (b.dataset.go === 'settings') fillSettings(); show(b.dataset.go); };
+async function save(changes) {
+  $('saved').textContent = 'راه يتحفظ...';
+  try { await setDoc(doc(db, 'users', me), changes, { merge: true }); Object.assign(mine, changes); $('saved').textContent = 'تحفظ ✅'; }
+  catch (x) { $('saved').textContent = say(x); }
+}
+$('settings').onsubmit = e => { e.preventDefault(); const name = $('myName').value.trim(); if (name) save({ name }); };
+$('newPhoto').onchange = async e => {
+  try { const img = await shrink(e.target.files[0]); paint($('myAv'), '', img); await save({ photo: img }); }
+  catch (x) { $('saved').textContent = x.message; }
+};
+$('out').onclick = () => signOut(auth);
+
+async function enter() {
+  const user = me;
+  try {
+    const d = await getDoc(doc(db, 'users', user));
+    if (user !== me) return;
+    mine = d.data() || {};
+  } catch (x) { alert(say(x)); return; }
+  if (!mine.username) { $('pName').value = mine.name || ''; return show('pick'); }
+  stopLinks?.();
+  stopLinks = onSnapshot(query(collection(db, 'links'), where('users', 'array-contains', me)),
+    s => { links = s.docs.map(d => d.data()); drawLinks().catch(x => alert(say(x))); },
+    x => alert(say(x)));
+  show('list');
+}
+
+onAuthStateChanged(auth, user => {
+  stop?.(); stopLinks?.();
+  me = user?.uid; mine = {}; links = []; profiles.clear();
+  $('users').replaceChildren(); $('findMsg').textContent = '';
+  if (!user) { $('login').reset(); return show('login'); }
+  if (!creating) enter();
+});
 </script>
 </body>
 </html>
