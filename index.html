@@ -3,53 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#2a86d1">
 <title>ChatCWF</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,sans-serif;background:#f1f5f4;color:#10201e;height:100dvh;display:flex;flex-direction:column}
+:root{--brand:#2a86d1;--soft:#707d88;--line:#e6eaee}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{color-scheme:light}
+body{font-family:system-ui,sans-serif;background:#fff;color:#111b21;height:100dvh;display:flex;flex-direction:column;max-width:600px;margin:0 auto}
 [hidden]{display:none!important}
-button{font:inherit;cursor:pointer}
-header{background:#0f766e;color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center}
-header h1{font-size:19px;flex:1}
-header button{background:none;border:0;color:#fff}
+button{font:inherit;cursor:pointer;color:inherit}
+header{background:var(--brand);color:#fff;padding:0 14px;height:58px;flex:none;display:flex;gap:12px;align-items:center}
+header h1{font-size:20px;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#back{background:none;border:0;font-size:24px;padding:4px}
 .screen{flex:1;min-height:0;display:none;flex-direction:column}
 .screen.on{display:flex}
-.form{padding:24px;gap:12px;overflow-y:auto}
-.form h2{text-align:center;margin:12px 0}
-.hint{text-align:center;color:#57716d;font-size:14px}
-input{font:inherit;font-size:16px;padding:13px;border:1px solid #cbd5d3;border-radius:12px;width:100%;background:#fff}
-.btn{padding:13px 18px;border:0;border-radius:12px;background:#0f766e;color:#fff}
+.form{padding:28px 26px;gap:14px;overflow-y:auto}
+.form>*{flex:none}
+#login::before,#signup::before,#pick::before{content:"";margin:auto auto 0}
+#login::after,#signup::after,#pick::after{content:"";margin-top:auto}
+.logo{width:92px;height:92px;border-radius:50%;background:var(--brand);display:flex;align-items:center;justify-content:center;margin:0 auto}
+.form h2{text-align:center;font-size:24px}
+.hint{text-align:center;color:var(--soft);font-size:14px}
+input{font:inherit;font-size:16px;color:inherit;padding:13px 4px;border:0;border-bottom:2px solid var(--line);width:100%;min-width:0;background:none;outline:0}
+input:focus{border-color:var(--brand)}
+input::placeholder{text-align:right;color:#8c98a2}
+.btn{padding:12px 20px;border:0;border-radius:26px;background:var(--brand);color:#fff;font-weight:600;text-align:center;flex:none}
 .btn:disabled{opacity:.5}
-.alt{background:#dcebe8;color:#0f766e}
-.link{background:none;border:0;color:#0f766e;padding:6px}
-.err{color:#b91c1c;text-align:center;font-size:14px;min-height:1.2em}
-.step{display:none;flex-direction:column;gap:12px}
+.alt{background:#eaf3fb;color:var(--brand)}
+.link{background:none;border:0;color:var(--brand);padding:6px}
+.err{color:#c62828;text-align:center;font-size:14px;min-height:1.2em}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);transition:width .25s}
+.step{display:none;flex-direction:column;gap:14px}
 .step.on{display:flex}
-.av{width:48px;height:48px;border-radius:50%;background:#dcebe8 center/cover;display:flex;align-items:center;justify-content:center;color:#0f766e;font-weight:bold;flex:none}
-.av.big{width:120px;height:120px;font-size:44px;margin:0 auto}
-#users,#msgs{flex:1;overflow-y:auto;padding:10px}
-.user{display:flex;gap:12px;align-items:center;width:100%;text-align:right;background:#fff;border:0;border-radius:14px;padding:10px;margin-bottom:8px}
-#msgs{display:flex;flex-direction:column;gap:6px}
-.m{max-width:80%;padding:9px 13px;border-radius:16px;background:#fff;align-self:flex-end;white-space:pre-wrap;overflow-wrap:anywhere}
-.m.me{background:#0f766e;color:#fff;align-self:flex-start}
-#send{display:flex;gap:8px;padding:10px;background:#fff}
-nav{display:flex;background:#fff;border-top:1px solid #dcebe8}
-nav button{flex:1;padding:14px;border:0;background:none;color:#57716d}
-nav button.on{color:#0f766e;font-weight:bold}
-#find{display:flex;gap:8px;padding:10px 10px 0}
-#findMsg{padding:6px 12px;font-size:14px;color:#57716d}
-.row{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px;margin-bottom:8px}
-.row .who{flex:1;min-width:0;text-align:right;background:none;border:0;color:inherit}
-.row small{display:block;color:#57716d}
-.row .btn{padding:8px 12px}
+.av{width:52px;height:52px;border-radius:50%;background:#8fb8d8 center/cover;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:21px;flex:none}
+header .av{width:40px;height:40px;font-size:17px}
+.av.big{width:130px;height:130px;font-size:50px;margin:0 auto}
+#find{display:flex;gap:8px;padding:10px 12px 0;align-items:center}
+#find input{background:#f0f2f5;border:0;border-radius:24px;padding:11px 18px}
+#findMsg{padding:4px 18px;font-size:13px;color:var(--soft);min-height:28px}
+#users{flex:1;overflow-y:auto}
+.row{display:flex;gap:14px;align-items:center;padding:0 14px}
+.row .who{flex:1;min-width:0;align-self:stretch;text-align:right;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 0;font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.row small{display:block;color:var(--soft);font-weight:400;font-size:14px}
+.row .btn{padding:6px 14px;font-size:14px}
+.empty{text-align:center;color:var(--soft);padding:60px 28px}
+#chat{background:#e6ded4 radial-gradient(#d3c8ba 1.5px,transparent 1.5px);background-size:22px 22px}
+#msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:4px}
+.m{max-width:80%;padding:7px 11px;border-radius:12px;border-top-left-radius:2px;background:#fff;align-self:flex-end;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 1px #0002}
+.m.me{background:#d9fdd3;align-self:flex-start;border-radius:12px;border-top-right-radius:2px}
+.m time{display:block;text-align:left;font-size:11px;color:var(--soft);line-height:1.2}
+#send{display:flex;gap:8px;padding:8px;align-items:center}
+#send input{background:#fff;border:0;border-radius:26px;padding:12px 18px}
+#send .btn{width:48px;height:48px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
+nav{display:flex;border-top:1px solid var(--line)}
+nav button{flex:1;padding:14px;border:0;background:none;color:var(--soft);font-weight:600}
+nav button.on{color:var(--brand);box-shadow:inset 0 3px var(--brand)}
+#nav button[data-badge]::after{content:attr(data-badge);display:inline-block;min-width:20px;margin-inline-start:6px;border-radius:10px;background:#25b366;color:#fff;font-size:12px}
+.title{flex:1;min-width:0;line-height:1.25}
+.title h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#status{display:block;font-size:12px;opacity:.85}
+#more{background:none;border:0;font-size:22px;padding:4px 8px}
+.who .line{display:flex;justify-content:space-between;gap:8px}
+.who .line span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.who time{font-size:12px;color:var(--soft);font-weight:400;flex:none}
+.badge{flex:none;min-width:22px;height:22px;border-radius:11px;background:#25b366;color:#fff;font-size:12px;font-style:normal;text-align:center;line-height:22px;padding:0 6px}
+.m img{display:block;max-width:100%;max-height:260px;border-radius:8px}
+.m time b{margin-inline-start:4px;font-weight:700;display:inline-block;direction:ltr}
+.m time b.read{color:#2a86d1}
+#attach{font-size:24px;cursor:pointer;flex:none;padding:0 4px}
+#viewer{position:fixed;inset:0;background:#000e;display:flex;align-items:center;justify-content:center;z-index:5}
+#viewer img{max-width:100%;max-height:100%}
+#blocked{display:flex;flex-direction:column;gap:8px}
 </style>
 </head>
 <body>
-<header id="top" hidden><button id="back">→</button><div id="peerAv" class="av"></div><h1 id="title">ChatCWF</h1></header>
+<header id="top" hidden><button id="back">→</button><div id="peerAv" class="av"></div><div class="title"><h1 id="title">ChatCWF</h1><small id="status"></small></div><button id="more" aria-label="حظر">⛔</button></header>
 
 <form id="login" class="screen on form">
+  <div class="logo"><svg width="46" height="46" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.3 1.2 4.4 3.2 5.8L4.5 21l4.3-2.4c1 .3 2.1.4 3.2.4 5.500 0 10-3.600 10-8S17.500 3 12 3z"/></svg></div>
   <h2>ChatCWF</h2>
+  <p class="hint">هدرتك مع صحابك، في بلاصة وحدة</p>
   <input id="lEmail" type="email" placeholder="الإيميل" autocomplete="username" required dir="ltr">
   <input id="lPass" type="password" placeholder="كلمة السر" autocomplete="current-password" required>
   <button class="btn">تسجيل الدخول</button>
@@ -59,6 +93,7 @@ nav button.on{color:#0f766e;font-weight:bold}
 </form>
 
 <form id="signup" class="screen form" novalidate>
+  <div class="bar"><i id="fill"></i></div>
   <p class="hint" id="count"></p>
   <div class="step"><h2>واش اسمك؟</h2>
     <input id="first" placeholder="الاسم" maxlength="30" autocomplete="given-name">
@@ -102,19 +137,22 @@ nav button.on{color:#0f766e;font-weight:bold}
   <p class="hint" id="myEmail" dir="ltr"></p>
   <button class="btn">حفظ</button>
   <p class="hint" id="saved"></p>
+  <div id="blocked"></div>
   <button type="button" class="btn alt" id="out">تسجيل الخروج</button>
 </form>
 
 <div id="chat" class="screen"><div id="msgs"></div>
-  <form id="send"><input id="text" placeholder="اكتب رسالة..." maxlength="1000" autocomplete="off"><button class="btn">إرسال</button></form>
+  <form id="send"><label id="attach" aria-label="إرسال صورة">📷<input id="pic" type="file" accept="image/*" hidden></label><input id="text" placeholder="اكتب رسالة..." maxlength="1000" autocomplete="off"><button class="btn" aria-label="إرسال"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" style="transform:scaleX(-1)" aria-hidden="true"><path d="M2.5 12 21.5 3.5 17 12l4.5 8.5z" opacity="0"/><path d="M21.5 12 3 3.5 5.5 11 14 12l-8.500 1L3 20.500z"/></svg></button></form>
 </div>
+
+<div id="viewer" hidden><img alt=""></div>
 
 <nav id="nav" hidden><button data-go="list">💬 الدردشات</button><button data-go="settings">⚙️ الإعدادات</button></nav>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot, query, where, orderBy, limit, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, orderBy, limit, serverTimestamp, writeBatch, increment } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const app = initializeApp({ apiKey: "AIzaSyBrYUtgiWDcceGQMtbUIZr49u7m13aWkTM", authDomain: "azdine-9f81b.firebaseapp.com", projectId: "azdine-9f81b", appId: "1:79738932810:web:5c921f4f2be1a0b871a0b3" });
 const auth = getAuth(app), db = getFirestore(app);
@@ -123,6 +161,8 @@ auth.languageCode = 'ar';
 const $ = id => document.getElementById(id);
 let me, mine = {}, peer, stop, stopLinks, step = 0, photo = '', creating = false, links = [];
 const profiles = new Map();
+let docs = [], stopSeen, seen, beat;
+const isImage = v => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v || '');
 const NAME = /^[a-z0-9_.]{3,20}$/;
 const clean = v => v.trim().replace(/^@/, '').toLowerCase();
 const steps = [...document.querySelectorAll('.step')];
@@ -138,7 +178,7 @@ const errors = {
 const say = x => errors[x.code] || 'صرا خطأ: ' + (x.code || x.message);
 
 function paint(el, name, img) {
-  el.style.backgroundImage = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img || '') ? `url("${img}")` : '';
+  el.style.backgroundImage = isImage(img) ? `url("${img}")` : '';
   el.textContent = el.style.backgroundImage ? '' : (name?.[0] || '+');
 }
 function show(screen) {
@@ -146,21 +186,27 @@ function show(screen) {
   const inside = ['list', 'settings', 'chat'].includes(screen);
   $('top').hidden = !inside;
   $('nav').hidden = !inside || screen === 'chat';
-  $('back').hidden = $('peerAv').hidden = screen !== 'chat';
+  $('back').hidden = $('peerAv').hidden = $('more').hidden = screen !== 'chat';
+  $('status').textContent = '';
   $('title').textContent = screen === 'chat' ? peer.name : screen === 'settings' ? 'الإعدادات' : 'ChatCWF';
   for (const b of $('nav').children) b.classList.toggle('on', b.dataset.go === screen);
 }
 
 // تصغير الصورة قبل حفظها
-function shrink(file) {
+function shrink(file, max) {
   return new Promise((ok, fail) => {
     const img = new Image();
     img.onload = () => {
-      const size = Math.min(img.width, img.height), c = document.createElement('canvas');
-      c.width = c.height = 160;
-      c.getContext('2d').drawImage(img, (img.width - size) / 2, (img.height - size) / 2, size, size, 0, 0, 160, 160);
+      const c = document.createElement('canvas'), size = Math.min(img.width, img.height);
+      const scale = max ? Math.min(1, max / Math.max(img.width, img.height)) : 1;
+      c.width = max ? Math.round(img.width * scale) : 160;
+      c.height = max ? Math.round(img.height * scale) : 160;
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      if (max) g.drawImage(img, 0, 0, c.width, c.height);
+      else g.drawImage(img, (img.width - size) / 2, (img.height - size) / 2, size, size, 0, 0, 160, 160);
       URL.revokeObjectURL(img.src);
-      ok(c.toDataURL('image/jpeg', 0.7));
+      ok(c.toDataURL('image/jpeg', max ? 0.6 : 0.7));
     };
     img.onerror = () => fail(new Error('ما قدرتش نقرا الصورة'));
     img.src = URL.createObjectURL(file);
@@ -187,6 +233,7 @@ function goStep(n) {
   $('count').textContent = `المرحلة ${n + 1} من ${steps.length}`;
   $('next').textContent = n === steps.length - 1 ? 'إنشاء الحساب' : 'التالي';
   $('sErr').textContent = '';
+  $('fill').style.width = (n + 1) / steps.length * 100 + '%';
 }
 async function check() {
   const id = steps[step].querySelector('input').id;
@@ -269,26 +316,54 @@ function button(label, cls, run) {
   b.onclick = () => Promise.resolve(run()).catch(x => alert(say(x)));
   return b;
 }
+const linkRef = id => doc(db, 'links', pair(id).join('_'));
+const linkOf = id => links.find(l => other(l) === id);
+const millis = t => t?.toMillis?.() ?? 0;
+const clock = ms => new Date(ms).toLocaleTimeString('fr-DZ', { hour: '2-digit', minute: '2-digit', hour12: false });
+const when = ms => new Date(ms).toDateString() === new Date().toDateString() ? clock(ms) : new Date(ms).toLocaleDateString('fr-DZ', { day: '2-digit', month: '2-digit' });
+const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls || '', textContent: text || '' });
 async function drawLinks() {
   const current = links, user = me;
-  const rows = await Promise.all(current.map(async l => ({ l, u: await profile(other(l)) })));
+  const visible = current.filter(l => l.status !== 'blocked');
+  const rows = await Promise.all(visible.map(async l => ({ l, u: await profile(other(l)) })));
   if (current !== links || user !== me) return;
-  const incoming = r => r.l.status === 'pending' && r.l.from !== me;
-  rows.sort((a, b) => incoming(b) - incoming(a));
+  const incoming = l => l.status === 'pending' && l.from !== me;
+  rows.sort((a, b) => incoming(b.l) - incoming(a.l) || millis(b.l.last?.at) - millis(a.l.last?.at));
   $('users').replaceChildren(...rows.map(({ l, u }) => {
-    const row = document.createElement('div'), a = document.createElement('div'), note = document.createElement('small');
-    const friends = l.status === 'accepted', ref = doc(db, 'links', pair(u.id).join('_'));
-    const who = button(u.name, 'who', () => friends && openChat(u));
-    row.className = 'row'; a.className = 'av'; paint(a, u.name, u.photo);
-    note.textContent = friends ? '@' + u.username : incoming({ l }) ? 'طلب مراسلة' : 'في انتظار القبول';
-    who.append(note); row.append(a, who);
-    if (incoming({ l })) row.append(button('قبول', 'btn', () => updateDoc(ref, { status: 'accepted' })));
-    if (!friends) row.append(button(incoming({ l }) ? 'رفض' : 'إلغاء', 'btn alt', () => deleteDoc(ref)));
+    const friends = l.status === 'accepted', unread = l['unread_' + me] || 0;
+    const row = el('div', 'row'), a = el('div', 'av'); paint(a, u.name, u.photo);
+    const who = button('', 'who', () => friends && openChat(u));
+    const top = el('div', 'line'), bottom = el('div', 'line');
+    top.append(el('span', '', u.name));
+    if (l.last?.at) top.append(el('time', '', when(millis(l.last.at))));
+    const preview = !friends ? (incoming(l) ? 'طلب مراسلة' : 'في انتظار القبول')
+      : l.last ? (l.last.from === me ? 'أنت: ' : '') + l.last.text : '@' + u.username;
+    bottom.append(el('span', '', preview));
+    if (unread) bottom.append(el('i', 'badge', String(unread)));
+    const small = el('small'); small.append(bottom); who.append(top, small); row.append(a, who);
+    if (incoming(l)) row.append(button('قبول', 'btn', () => updateDoc(linkRef(u.id), { status: 'accepted' })));
+    if (!friends) row.append(button(incoming(l) ? 'رفض' : 'إلغاء', 'btn alt', () => deleteDoc(linkRef(u.id))));
     return row;
   }));
-  if (!rows.length) $('users').textContent = 'ما عندك حتى دردشة. اكتب اسم المستخدم تاع صاحبك وابعثلو طلب.';
-  const waiting = rows.filter(incoming).length;
-  $('nav').firstElementChild.textContent = '💬 الدردشات' + (waiting ? ` (${waiting})` : '');
+  if (!rows.length) $('users').replaceChildren(el('p', 'empty', 'ما عندك حتى دردشة. اكتب اسم المستخدم تاع صاحبك وابعثلو طلب.'));
+  const waiting = visible.reduce((n, l) => n + (incoming(l) ? 1 : l['unread_' + me] || 0), 0);
+  const tab = $('nav').firstElementChild;
+  if (waiting) tab.dataset.badge = waiting; else delete tab.dataset.badge;
+}
+async function drawBlocked() {
+  const mineBlocked = links.filter(l => l.status === 'blocked' && l.by === me);
+  const rows = await Promise.all(mineBlocked.map(async l => {
+    const u = await profile(other(l));
+    return button('إلغاء حظر ' + u.name, 'btn alt', () => deleteDoc(linkRef(u.id)));
+  }));
+  $('blocked').replaceChildren(...(rows.length ? [el('p', 'hint', 'المحظورين'), ...rows] : []));
+}
+function linksChanged() {
+  drawLinks().catch(x => alert(say(x)));
+  drawBlocked().catch(() => {});
+  if (!$('chat').classList.contains('on')) return;
+  if (linkOf(peer.id)?.status !== 'accepted') { closeChat(); show('list'); return history.back(); }
+  renderMsgs(false); markRead();
 }
 $('find').onsubmit = async e => {
   e.preventDefault();
@@ -299,34 +374,105 @@ $('find').onsubmit = async e => {
     if (!found.exists()) return out('ما كاين حتى واحد بهذا الاسم');
     const id = found.data().uid;
     if (id === me) return out('هذا أنت 🙂');
-    if (links.some(l => other(l) === id)) return out('كاين من قبل في القائمة');
+    const old = linkOf(id);
+    if (old) return out(old.status !== 'blocked' ? 'كاين من قبل في القائمة' : old.by === me ? 'راك حاظرو، نحي الحظر من الإعدادات' : 'ما تقدرش تضيف هذا المستخدم');
     await setDoc(doc(db, 'links', pair(id).join('_')), { users: pair(id), from: me, status: 'pending' });
     $('q').value = ''; out('تبعث الطلب ✅');
   } catch (x) { out(say(x)); }
 };
-const msgs = id => collection(db, 'chats', [me, id].sort().join('_'), 'messages');
+const msgs = id => collection(db, 'chats', pair(id).join('_'), 'messages');
+function markRead() {
+  if (document.hidden || !linkOf(peer.id)?.['unread_' + me]) return;
+  updateDoc(linkRef(peer.id), { ['read_' + me]: serverTimestamp(), ['unread_' + me]: 0 }).catch(() => {});
+}
+function renderMsgs(scroll) {
+  const readAt = millis(linkOf(peer.id)?.['read_' + peer.id]);
+  $('msgs').replaceChildren(...docs.map(d => {
+    const m = d.data({ serverTimestamps: 'estimate' }), mineMsg = m.from === me;
+    const bubble = el('div', 'm' + (mineMsg ? ' me' : ''));
+    if (isImage(m.img)) {
+      const img = el('img'); img.src = m.img; img.alt = 'صورة';
+      img.onload = () => { if (scroll) $('msgs').scrollTop = $('msgs').scrollHeight; };
+      img.onclick = () => { $('viewer').firstElementChild.src = m.img; $('viewer').hidden = false; };
+      bubble.append(img);
+    } else bubble.append(m.text || '');
+    const t = el('time', '', clock(millis(m.at) || Date.now()));
+    if (mineMsg) {
+      const pending = d.metadata.hasPendingWrites, read = !pending && readAt >= millis(m.at);
+      t.append(el('b', read ? 'read' : '', pending ? '🕓' : read ? '✓✓' : '✓'));
+      bubble.oncontextmenu = e => { e.preventDefault(); removeMsg(d); };
+    }
+    bubble.append(t);
+    return bubble;
+  }));
+  if (scroll) $('msgs').scrollTop = $('msgs').scrollHeight;
+}
+async function removeMsg(d) {
+  if (!confirm('تحذف الرسالة عند الزوج؟')) return;
+  try {
+    const batch = writeBatch(db);
+    batch.delete(d.ref);
+    if (docs.at(-1)?.id === d.id) batch.update(linkRef(peer.id), { 'last.text': '🚫 رسالة محذوفة' });
+    await batch.commit();
+  } catch (x) { alert(say(x)); }
+}
+function drawStatus() {
+  const at = millis(seen?.at);
+  $('status').textContent = !at ? '' : seen.online && Date.now() - at < 100000 ? 'متصل الآن' : 'آخر ظهور ' + when(at);
+}
+function closeChat() { stop?.(); stopSeen?.(); stop = stopSeen = undefined; seen = undefined; docs = []; $('viewer').hidden = true; }
 function openChat(u) {
-  peer = u; $('msgs').replaceChildren(); paint($('peerAv'), u.name, u.photo); show('chat');
+  closeChat(); peer = u; $('msgs').replaceChildren(); paint($('peerAv'), u.name, u.photo); show('chat');
   history.pushState({}, '');
-  stop = onSnapshot(query(msgs(u.id), orderBy('at', 'desc'), limit(100)), s => {
-    $('msgs').replaceChildren(...s.docs.map(d => d.data()).reverse().map(m => {
-      const d = document.createElement('div');
-      d.className = 'm' + (m.from === me ? ' me' : ''); d.textContent = m.text;
-      return d;
-    }));
-    $('msgs').scrollTop = $('msgs').scrollHeight;
+  stop = onSnapshot(query(msgs(u.id), orderBy('at', 'desc'), limit(50)), { includeMetadataChanges: true }, s => {
+    const newest = docs.at(-1)?.id;
+    docs = [...s.docs].reverse();
+    renderMsgs(docs.at(-1)?.id !== newest);
   });
+  stopSeen = onSnapshot(doc(db, 'presence', u.id), s => { seen = s.data({ serverTimestamps: 'estimate' }); drawStatus(); }, () => {});
+  markRead();
 }
 $('back').onclick = () => history.back();
-onpopstate = () => { if ($('chat').classList.contains('on')) { stop?.(); show('list'); } };
+onpopstate = () => { if ($('chat').classList.contains('on')) { closeChat(); show('list'); } };
+$('viewer').onclick = () => $('viewer').hidden = true;
+$('more').onclick = () => {
+  if (confirm('تحظر ' + peer.name + '؟ ما يقدرش يبعثلك رسائل.'))
+    updateDoc(linkRef(peer.id), { status: 'blocked', by: me }).catch(x => alert(say(x)));
+};
+function deliver(content, preview) {
+  const batch = writeBatch(db);
+  batch.set(doc(msgs(peer.id)), { from: me, at: serverTimestamp(), ...content });
+  batch.update(linkRef(peer.id), { last: { text: preview, from: me, at: serverTimestamp() }, ['unread_' + peer.id]: increment(1) });
+  return batch.commit();
+}
 $('send').onsubmit = async e => {
   e.preventDefault();
   const text = $('text').value.trim();
   if (!text) return;
   $('text').value = '';
-  try { await addDoc(msgs(peer.id), { from: me, text, at: serverTimestamp() }); }
+  try { await deliver({ text }, text.slice(0, 80)); }
   catch { $('text').value = text; alert('ما تبعثتش الرسالة'); }
 };
+$('pic').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    let img, side = 900;
+    do { img = await shrink(file, side); side -= 200; } while (img.length > 300000 && side >= 300);
+    await deliver({ img }, '📷 صورة');
+  } catch { alert('ما تبعثتش الصورة'); }
+};
+
+// متصل الآن
+function presence(online) {
+  if (me && mine.username) return setDoc(doc(db, 'presence', me), { online, at: serverTimestamp() }).catch(() => {});
+}
+document.addEventListener('visibilitychange', () => {
+  presence(!document.hidden);
+  if (!document.hidden && $('chat').classList.contains('on')) markRead();
+});
+setInterval(() => { if ($('chat').classList.contains('on')) drawStatus(); }, 20000);
 
 // الإعدادات
 function fillSettings() {
@@ -347,7 +493,7 @@ $('newPhoto').onchange = async e => {
   try { const img = await shrink(e.target.files[0]); paint($('myAv'), '', img); await save({ photo: img }); }
   catch (x) { $('saved').textContent = x.message; }
 };
-$('out').onclick = () => signOut(auth);
+$('out').onclick = async () => { clearInterval(beat); await presence(false); await signOut(auth); };
 
 async function enter() {
   const user = me;
@@ -359,15 +505,18 @@ async function enter() {
   if (!mine.username) { $('pName').value = mine.name || ''; return show('pick'); }
   stopLinks?.();
   stopLinks = onSnapshot(query(collection(db, 'links'), where('users', 'array-contains', me)),
-    s => { links = s.docs.map(d => d.data()); drawLinks().catch(x => alert(say(x))); },
+    s => { links = s.docs.map(d => d.data({ serverTimestamps: 'estimate' })); linksChanged(); },
     x => alert(say(x)));
+  clearInterval(beat); presence(!document.hidden);
+  beat = setInterval(() => { if (!document.hidden) presence(true); }, 45000);
   show('list');
 }
 
 onAuthStateChanged(auth, user => {
-  stop?.(); stopLinks?.();
-  me = user?.uid; mine = {}; links = []; profiles.clear();
+  closeChat(); stopLinks?.(); clearInterval(beat);
+  me = user?.uid; $('blocked').replaceChildren(); mine = {}; links = []; profiles.clear();
   $('users').replaceChildren(); $('findMsg').textContent = '';
+  delete $('nav').firstElementChild.dataset.badge;
   if (!user) { $('login').reset(); return show('login'); }
   if (!creating) enter();
 });
